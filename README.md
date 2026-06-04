@@ -102,7 +102,7 @@ The application uses Entity Framework Core with SQL Server LocalDB.
 ### Clone Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/PROG7311-Part3.git
+https://github.com/bandafrida/BookingEventSystem-Part3
 ```
 
 ### Open Project
