@@ -9,9 +9,7 @@
     <!-- ERROR ALERT -->
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show"
-             role="alert">
-
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
             @TempData["Error"]
 
             <button type="button"
@@ -28,78 +26,174 @@
         <h1 class="fw-bold text-dark">Events</h1>
 
         <a asp-action="Create"
-               class="btn btn-success shadow-sm">
+           class="btn btn-success shadow-sm">
             + Create Event
         </a>
 
     </div>
 
+    <!-- ADVANCED FILTERING -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body">
+
+            <form method="get" asp-action="Index">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- Search by Event Name -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            Search Event
+                        </label>
+
+                        <input type="text"
+                               name="searchString"
+                               value="@ViewBag.SearchString"
+                               class="form-control"
+                               placeholder="Search by event name..." />
+                    </div>
+
+                    <!-- Event Type Filter -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            Event Type
+                        </label>
+
+                        <select name="eventTypeId"
+                                asp-items="ViewBag.EventTypes"
+                                class="form-select">
+
+                            <option value="">All Event Types</option>
+
+                        </select>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">
+                            Start Date
+                        </label>
+
+                        <input type="date"
+                               name="startDate"
+                               value="@ViewBag.StartDate"
+                               class="form-control" />
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">
+                            End Date
+                        </label>
+
+                        <input type="date"
+                               name="endDate"
+                               value="@ViewBag.EndDate"
+                               class="form-control" />
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-md-2 d-grid gap-2">
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Filter
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-secondary">
+                            Clear
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
     <!-- EVENT CARDS -->
     <div class="row">
 
-        @foreach (var item in Model)
+        @if (Model.Any())
         {
-            <div class="col-md-4 mb-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 mb-4">
 
-                <div class="card shadow-lg border-0 rounded-4 h-100">
+                    <div class="card shadow-lg border-0 rounded-4 h-100">
 
-                    <!-- EVENT IMAGE -->
-                    <img src="@item.ImageUrl"
-                         class="card-img-top"
-                         style="height:250px; object-fit:cover;"
-                         onerror="this.src='/images/wall.jpg';" />
+                        <!-- EVENT IMAGE -->
+                        <img src="@item.ImageUrl"
+                             class="card-img-top"
+                             style="height:250px; object-fit:cover;"
+                             onerror="this.src='/images/wall.jpg';" />
 
-                    <!-- CARD BODY -->
-                    <div class="card-body">
+                        <!-- CARD BODY -->
+                        <div class="card-body">
 
-                        <h4 class="fw-bold text-primary">
-                            @item.EventName
-                        </h4>
+                            <h4 class="fw-bold text-primary">
+                                @item.EventName
+                            </h4>
 
-                        <p class="mb-2">
-                            <strong>Date:</strong>
-                            @item.EventDate.ToString("dd MMM yyyy")
-                        </p>
+                            <p class="mb-2">
+                                <strong>Event Type:</strong>
+                                @item.EventType?.TypeName
+                            </p>
 
-                        <p>
-                            <strong>Time:</strong>
-                            @item.EventTime.ToString("HH:mm")
-                        </p>
+                            <p class="mb-2">
+                                <strong>Date:</strong>
+                                @item.EventDate.ToString("dd MMM yyyy")
+                            </p>
 
-                    </div>
+                            <p>
+                                <strong>Time:</strong>
+                                @item.EventTime.ToString("HH:mm")
+                            </p>
 
-                    <!-- CARD FOOTER -->
-                    <div class="card-footer bg-white border-0">
+                        </div>
 
-                        <div class="d-flex gap-2">
+                        <!-- CARD FOOTER -->
+                        <div class="card-footer bg-white border-0">
 
-                            <!-- DETAILS -->
-                            <a asp-action="Details"
+                            <div class="d-flex gap-2">
+
+
+                                <a asp-action="Details"
                                    asp-route-id="@item.EventId"
                                    class="btn btn-primary btn-sm w-100">
-                                Details
-                            </a>
+                                    Details
+                                </a>
 
-                            <!-- EDIT -->
-                            <a asp-action="Edit"
+
+                                <a asp-action="Edit"
                                    asp-route-id="@item.EventId"
                                    class="btn btn-warning btn-sm w-100 text-white">
-                                Edit
-                            </a>
+                                    Edit
+                                </a>
 
-                            <!-- DELETE -->
-                            <a asp-action="Delete"
+
+                                <a asp-action="Delete"
                                    asp-route-id="@item.EventId"
                                    class="btn btn-danger btn-sm w-100">
-                                Delete
-                            </a>
+                                    Delete
+                                </a>
+
+                            </div>
 
                         </div>
 
                     </div>
 
                 </div>
-
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    No events found for the selected filters.
+                </div>
             </div>
         }
 

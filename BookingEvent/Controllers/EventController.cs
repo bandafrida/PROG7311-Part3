@@ -1,7 +1,9 @@
-﻿using BookingEvent.Services;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using BookingEvent.Data;
 using BookingEvent.Models;
+using BookingEvent.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookingEvent.Controllers
 {
@@ -17,12 +19,53 @@ namespace BookingEvent.Controllers
         }
 
         // =========================
-        // INDEX - SHOW ALL EVENTS
+        // INDEX - SHOW ALL EVENTS WITH ADVANCED FILTERING
         // =========================
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchString,
+            int? eventTypeId,
+            DateTime? startDate,
+            DateTime? endDate)
         {
-            var events = await _context.Events.ToListAsync();
-            return View(events);
+            var events = _context.Events
+                .Include(e => e.EventType)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                events = events.Where(e =>
+                    e.EventName.Contains(searchString));
+            }
+
+            if (eventTypeId.HasValue && eventTypeId.Value > 0)
+            {
+                events = events.Where(e =>
+                    e.EventTypeId == eventTypeId.Value);
+            }
+
+            if (startDate.HasValue)
+            {
+                events = events.Where(e =>
+                    e.EventDate >= startDate.Value);
+            }
+
+            if (endDate.HasValue)
+            {
+                events = events.Where(e =>
+                    e.EventDate <= endDate.Value);
+            }
+
+            ViewBag.EventTypes = new SelectList(
+                await _context.EventTypes.ToListAsync(),
+                "EventTypeId",
+                "TypeName",
+                eventTypeId);
+
+            ViewBag.SearchString = searchString;
+            ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
+            ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
+
+            return View(await events.ToListAsync());
         }
 
         // =========================
@@ -33,6 +76,7 @@ namespace BookingEvent.Controllers
             if (id == null) return NotFound();
 
             var eventModel = await _context.Events
+                .Include(e => e.EventType)
                 .FirstOrDefaultAsync(e => e.EventId == id);
 
             if (eventModel == null) return NotFound();
@@ -43,8 +87,13 @@ namespace BookingEvent.Controllers
         // =========================
         // CREATE (GET)
         // =========================
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
+            ViewBag.EventTypes = new SelectList(
+                await _context.EventTypes.ToListAsync(),
+                "EventTypeId",
+                "TypeName");
+
             return View();
         }
 
@@ -53,7 +102,7 @@ namespace BookingEvent.Controllers
         // =========================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Event eventModel, IFormFile ImageFile)
+        public async Task<IActionResult> Create(Event eventModel, IFormFile? ImageFile)
         {
             if (ImageFile == null)
             {
@@ -62,14 +111,23 @@ namespace BookingEvent.Controllers
 
             if (ModelState.IsValid)
             {
-                string imageUrl = await _blobService.UploadFileAsync(ImageFile);
+                string imageUrl = await _blobService.UploadFileAsync(ImageFile!);
+
                 eventModel.ImageUrl = imageUrl;
 
                 _context.Events.Add(eventModel);
+
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
+
+            // Reload Event Types for dropdown if validation fails
+            ViewBag.EventTypes = new SelectList(
+                await _context.EventTypes.ToListAsync(),
+                "EventTypeId",
+                "TypeName",
+                eventModel.EventTypeId);
 
             return View(eventModel);
         }
@@ -85,6 +143,12 @@ namespace BookingEvent.Controllers
 
             if (eventModel == null) return NotFound();
 
+            ViewBag.EventTypes = new SelectList(
+                await _context.EventTypes.ToListAsync(),
+                "EventTypeId",
+                "TypeName",
+                eventModel.EventTypeId);
+
             return View(eventModel);
         }
 
@@ -98,15 +162,16 @@ namespace BookingEvent.Controllers
             if (id != eventModel.EventId)
                 return NotFound();
 
+
+            var existingEvent = await _context.Events
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.EventId == id);
+
+            if (existingEvent == null)
+                return NotFound();
+
             if (ModelState.IsValid)
             {
-                var existingEvent = await _context.Events
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(e => e.EventId == id);
-
-                if (existingEvent == null)
-                    return NotFound();
-
                 if (ImageFile != null)
                 {
                     string imageUrl = await _blobService.UploadFileAsync(ImageFile);
@@ -123,6 +188,14 @@ namespace BookingEvent.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            eventModel.ImageUrl = existingEvent.ImageUrl;
+
+            ViewBag.EventTypes = new SelectList(
+                await _context.EventTypes.ToListAsync(),
+                "EventTypeId",
+                "TypeName",
+                eventModel.EventTypeId);
+
             return View(eventModel);
         }
 
@@ -134,6 +207,7 @@ namespace BookingEvent.Controllers
             if (id == null) return NotFound();
 
             var eventModel = await _context.Events
+                .Include(e => e.EventType)
                 .FirstOrDefaultAsync(e => e.EventId == id);
 
             if (eventModel == null) return NotFound();

@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using BookingEvent.Models;
 using BookingEvent.Services;
+using BookingEvent.Data;
 
 namespace BookingEvent.Controllers
 {

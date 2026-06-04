@@ -18,49 +18,101 @@
 
                 <div class="card-body p-4">
 
-                    <form asp-action="Create" method="post">
+                    <!-- FILTER AVAILABLE VENUES BY DATE -->
+                    <form method="get"
+                          asp-action="Create"
+                          class="mb-4">
 
-                        <div asp-validation-summary="All" class="alert alert-danger"></div>
-                        <div class="mb-3">
-                            <label asp-for="BookingDate" class="form-label fw-bold"></label>
-                            <input asp-for="BookingDate" type="datetime-local" class="form-control" />
-                            <span asp-validation-for="BookingDate" class="text-danger"></span>
+                        <label class="form-label fw-bold">
+                            Check Venue Availability
+                        </label>
+
+                        <input type="datetime-local"
+                               name="selectedDate"
+                               value="@ViewBag.SelectedDate"
+                               class="form-control mb-2" />
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Check Available Venues
+                        </button>
+
+                    </form>
+
+                    <hr />
+
+                    <!-- CREATE BOOKING FORM -->
+                    <form asp-action="Create"
+                          method="post">
+
+                        <div asp-validation-summary="All"
+                             class="alert alert-danger">
                         </div>
 
-
+                        <!-- Booking Date -->
                         <div class="mb-3">
-                            <label asp-for="VenueId" class="form-label fw-bold"></label>
+                            <label asp-for="BookingDate"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="BookingDate"
+                                   type="datetime-local"
+                                   value="@ViewBag.SelectedDate"
+                                   class="form-control" />
+
+                            <span asp-validation-for="BookingDate"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <!-- Venue -->
+                        <div class="mb-3">
+                            <label asp-for="VenueId"
+                                   class="form-label fw-bold">
+                            </label>
 
                             <select asp-for="VenueId"
                                     class="form-select"
                                     asp-items="ViewBag.VenueId">
 
-                                <option value="">-- Select Venue --</option>
+                                <option value="">-- Select Available Venue --</option>
+
                             </select>
 
-                            <span asp-validation-for="VenueId" class="text-danger"></span>
+                            <span asp-validation-for="VenueId"
+                                  class="text-danger">
+                            </span>
                         </div>
 
-
+                        <!-- Event -->
                         <div class="mb-3">
-                            <label asp-for="EventId" class="form-label fw-bold"></label>
+                            <label asp-for="EventId"
+                                   class="form-label fw-bold">
+                            </label>
 
                             <select asp-for="EventId"
                                     class="form-select"
-                                    asp-items="ViewBag.EventId">\
+                                    asp-items="ViewBag.EventId">
+
                                 <option value="">-- Select Event --</option>
+
                             </select>
 
-                            <span asp-validation-for="EventId" class="text-danger"></span>
+                            <span asp-validation-for="EventId"
+                                  class="text-danger">
+                            </span>
                         </div>
 
-
+                        <!-- Buttons -->
                         <div class="d-flex gap-2 mt-4">
-                            <button type="submit" class="btn btn-success w-100">
+
+                            <button type="submit"
+                                    class="btn btn-success w-100">
                                 Create Booking
                             </button>
 
-                            <a asp-action="Index" class="btn btn-secondary w-100">
+                            <a asp-action="Index"
+                               class="btn btn-secondary w-100">
                                 Back
                             </a>
 
